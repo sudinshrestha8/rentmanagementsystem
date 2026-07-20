@@ -39,6 +39,34 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * Keep the single "name" field (used by Breeze registration) in sync with
+     * the schema's required first_name / last_name columns. This lets Breeze's
+     * default auth controllers work unchanged against the existing users table.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (User $user): void {
+            $name = trim((string) $user->name);
+
+            if ($name !== '' && (empty($user->first_name) || empty($user->last_name))) {
+                $parts = preg_split('/\s+/', $name, 2);
+                $user->first_name = $user->first_name ?: ($parts[0] ?? $name);
+                $user->last_name = $user->last_name ?: ($parts[1] ?? '');
+            }
+
+            // If only first/last were provided, build a display name.
+            if (empty($user->name)) {
+                $user->name = trim(($user->first_name ?? '').' '.($user->last_name ?? '')) ?: null;
+            }
+
+            // last_name is NOT NULL in the schema, so never leave it null.
+            if ($user->last_name === null) {
+                $user->last_name = '';
+            }
+        });
+    }
+
     public function properties()
     {
         return $this->hasMany(Property::class, 'landlord_id');
