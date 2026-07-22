@@ -2,12 +2,19 @@
 
 namespace App\Models;
 
+use App\Enums\PropertyStatus;
+use App\Enums\PropertyType;
+use Database\Factories\PropertyFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Property extends Model
 {
+    /** @use HasFactory<PropertyFactory> */
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
@@ -26,29 +33,113 @@ class Property extends Model
         'status',
     ];
 
-    protected $casts = [
-        'latitude' => 'decimal:8',
-        'longitude' => 'decimal:8',
-        'total_units' => 'integer',
-    ];
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'property_type' => PropertyType::class,
+            'status' => PropertyStatus::class,
+            'latitude' => 'decimal:8',
+            'longitude' => 'decimal:8',
+            'total_units' => 'integer',
+        ];
+    }
 
-    public function landlord()
+    protected static function booted(): void
+    {
+        static::creating(function (Property $property): void {
+            if (blank($property->country)) {
+                $property->country = 'Nepal';
+            }
+
+            if ($property->total_units === null) {
+                $property->total_units = 0;
+            }
+
+            if ($property->status === null) {
+                $property->status = PropertyStatus::Active;
+            }
+        });
+    }
+
+    public function landlord(): BelongsTo
     {
         return $this->belongsTo(User::class, 'landlord_id');
     }
 
-    public function units()
+    public function units(): HasMany
     {
         return $this->hasMany(Unit::class);
     }
 
-    public function expenses()
+    public function expenses(): HasMany
     {
         return $this->hasMany(Expense::class);
     }
 
-    public function images()
+    public function images(): HasMany
     {
         return $this->hasMany(PropertyImage::class);
+    }
+
+    public function scopeOwnedBy(Builder $query, User|int $landlord): Builder
+    {
+        $landlordId = $landlord instanceof User ? $landlord->id : $landlord;
+
+        return $query->where('landlord_id', $landlordId);
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('status', PropertyStatus::Active);
+    }
+
+    public function scopeInactive(Builder $query): Builder
+    {
+        return $query->where('status', PropertyStatus::Inactive);
+    }
+
+    public function scopeOfType(Builder $query, PropertyType|string $type): Builder
+    {
+        $value = $type instanceof PropertyType ? $type->value : $type;
+
+        return $query->where('property_type', $value);
+    }
+
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        $term = trim((string) $term);
+
+        if ($term === '') {
+            return $query;
+        }
+
+        $like = '%'.$term.'%';
+
+        return $query->where(function (Builder $builder) use ($like) {
+            $builder->where('property_name', 'like', $like)
+                ->orWhere('address', 'like', $like)
+                ->orWhere('city', 'like', $like)
+                ->orWhere('state', 'like', $like)
+                ->orWhere('postal_code', 'like', $like);
+        });
+    }
+
+    public function getFullAddressAttribute(): string
+    {
+        return collect([
+            $this->address,
+            $this->city,
+            $this->state,
+            $this->postal_code,
+            $this->country,
+        ])->filter()->implode(', ');
+    }
+
+    public function isOwnedBy(User $user): bool
+    {
+        return (int) $this->landlord_id === (int) $user->id;
     }
 }

@@ -12,6 +12,13 @@
                         <x-icon name="layout-dashboard" class="h-4 w-4" />
                         {{ __('Dashboard') }}
                     </a>
+                    @can('viewAny', App\Models\Property::class)
+                        <a href="{{ route('properties.index') }}"
+                            class="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors {{ request()->routeIs('properties.*') ? 'bg-primary-50 text-primary-700' : 'text-slate-600 hover:text-ink' }}">
+                            <x-icon name="building-2" class="h-4 w-4" />
+                            {{ __('Properties') }}
+                        </a>
+                    @endcan
                 </div>
             </div>
 
@@ -61,6 +68,12 @@
                 class="block rounded-lg px-3 py-2 text-base font-medium transition-colors {{ request()->routeIs('dashboard') ? 'bg-primary-50 text-primary-700' : 'text-slate-600 hover:bg-slate-50' }}">
                 {{ __('Dashboard') }}
             </a>
+            @can('viewAny', App\Models\Property::class)
+                <a href="{{ route('properties.index') }}"
+                    class="block rounded-lg px-3 py-2 text-base font-medium transition-colors {{ request()->routeIs('properties.*') ? 'bg-primary-50 text-primary-700' : 'text-slate-600 hover:bg-slate-50' }}">
+                    {{ __('Properties') }}
+                </a>
+            @endcan
         </div>
 
         <div class="border-t border-slate-200 pt-4 pb-2">

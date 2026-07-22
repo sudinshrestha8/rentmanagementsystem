@@ -16,8 +16,8 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->string('address');
             $table->string('city');
-            $table->string('state');
-            $table->string('country');
+            $table->string('state')->nullable();
+            $table->string('country')->default('Nepal');
             $table->string('postal_code')->nullable();
             $table->decimal('latitude', 10, 8)->nullable();
             $table->decimal('longitude', 11, 8)->nullable();
@@ -29,6 +29,11 @@ return new class extends Migration
             $table->index('landlord_id');
             $table->index('property_type');
             $table->index('status');
+            $table->index(['landlord_id', 'status'], 'properties_landlord_status_index');
+            $table->index(['landlord_id', 'property_type'], 'properties_landlord_type_index');
+            $table->index(['landlord_id', 'created_at'], 'properties_landlord_created_index');
+            $table->index('property_name', 'properties_property_name_index');
+            $table->index('city', 'properties_city_index');
         });
     }
 

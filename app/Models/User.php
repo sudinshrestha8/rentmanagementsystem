@@ -2,14 +2,18 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
+    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, SoftDeletes;
 
     protected $fillable = [
@@ -36,7 +40,28 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'is_active' => 'boolean',
             'password' => 'hashed',
+            'role' => UserRole::class,
         ];
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === UserRole::Admin;
+    }
+
+    public function isLandlord(): bool
+    {
+        return $this->role === UserRole::Landlord;
+    }
+
+    public function isTenant(): bool
+    {
+        return $this->role === UserRole::Tenant;
+    }
+
+    public function canManageProperties(): bool
+    {
+        return $this->isLandlord() || $this->isAdmin();
     }
 
     /**
@@ -67,42 +92,42 @@ class User extends Authenticatable
         });
     }
 
-    public function properties()
+    public function properties(): HasMany
     {
         return $this->hasMany(Property::class, 'landlord_id');
     }
 
-    public function tenant()
+    public function tenant(): HasOne
     {
         return $this->hasOne(Tenant::class);
     }
 
-    public function notifications()
+    public function notifications(): HasMany
     {
         return $this->hasMany(Notification::class);
     }
 
-    public function auditLogs()
+    public function auditLogs(): HasMany
     {
         return $this->hasMany(AuditLog::class);
     }
 
-    public function assignedMaintenanceRequests()
+    public function assignedMaintenanceRequests(): HasMany
     {
         return $this->hasMany(MaintenanceRequest::class, 'assigned_to');
     }
 
-    public function createdExpenses()
+    public function createdExpenses(): HasMany
     {
         return $this->hasMany(Expense::class, 'created_by');
     }
 
-    public function uploadedDocuments()
+    public function uploadedDocuments(): HasMany
     {
         return $this->hasMany(Document::class, 'uploaded_by');
     }
 
-    public function createdLeaseExtensions()
+    public function createdLeaseExtensions(): HasMany
     {
         return $this->hasMany(LeaseExtension::class, 'created_by');
     }

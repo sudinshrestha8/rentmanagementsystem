@@ -12,7 +12,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (Schema::hasColumn('users', 'name')) {
+        if (! Schema::hasColumn('users', 'name')) {
+            Schema::table('users', function (Blueprint $table) {
+                $table->string('name')->nullable()->after('last_name');
+            });
+        } elseif (Schema::getConnection()->getDriverName() === 'mysql') {
             DB::statement('ALTER TABLE users MODIFY name VARCHAR(255) NULL');
         }
 

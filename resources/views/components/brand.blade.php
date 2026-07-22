@@ -14,6 +14,6 @@
     @if($href) href="{{ $href }}" @endif
     {{ $attributes->merge(['class' => 'inline-flex items-center gap-2.5 font-bold tracking-tight transition-opacity hover:opacity-90']) }}
 >
-    <x-application-logo :size="$mark" />
-    <span class="{{ $wordmark }} {{ $text }} font-extrabold tracking-tight">RentFlow</span>
+   
+    <span class=" {{ $text }} font-extrabold tracking-tight">RentFlow</span>
 </{{ $tag }}>

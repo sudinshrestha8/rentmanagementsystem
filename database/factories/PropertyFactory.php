@@ -2,10 +2,15 @@
 
 namespace Database\Factories;
 
+use App\Enums\PropertyStatus;
+use App\Enums\PropertyType;
 use App\Models\Property;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
+/**
+ * @extends Factory<Property>
+ */
 class PropertyFactory extends Factory
 {
     protected $model = Property::class;
@@ -37,22 +42,44 @@ class PropertyFactory extends Factory
 
     public function definition(): array
     {
-        $landlord = User::query()->where('role', 'LANDLORD')->inRandomOrder()->first();
-
         return [
-            'landlord_id'   => $landlord?->id ?? User::factory()->create(['role' => 'LANDLORD'])->id,
+            'landlord_id' => User::factory()->landlord(),
             'property_name' => $this->faker->randomElement(self::$nepaliPropertyNames),
-            'property_type' => $this->faker->randomElement(['HOUSE', 'APARTMENT', 'COMMERCIAL', 'HOSTEL', 'OFFICE', 'SHOP']),
-            'description'   => $this->faker->paragraph(),
-            'address'       => $this->faker->randomElement(self::$nepaliStreets),
-            'city'          => $this->faker->randomElement(self::$nepaliCities),
-            'state'         => $this->faker->randomElement(self::$nepaliProvinces),
-            'country'       => 'Nepal',
-            'postal_code'   => $this->faker->numerify('#####'),
-            'latitude'      => $this->faker->latitude(26.3, 30.4),
-            'longitude'     => $this->faker->longitude(80.0, 88.2),
-            'total_units'   => $this->faker->numberBetween(1, 10),
-            'status'        => $this->faker->randomElement(['ACTIVE', 'INACTIVE']),
+            'property_type' => $this->faker->randomElement(PropertyType::values()),
+            'description' => $this->faker->optional(0.8)->paragraph(),
+            'address' => $this->faker->randomElement(self::$nepaliStreets),
+            'city' => $this->faker->randomElement(self::$nepaliCities),
+            'state' => $this->faker->randomElement(self::$nepaliProvinces),
+            'country' => 'Nepal',
+            'postal_code' => $this->faker->optional()->numerify('#####'),
+            'latitude' => $this->faker->optional(0.7)->latitude(26.3, 30.4),
+            'longitude' => $this->faker->optional(0.7)->longitude(80.0, 88.2),
+            'total_units' => $this->faker->numberBetween(1, 20),
+            'status' => PropertyStatus::Active->value,
         ];
+    }
+
+    public function active(): static
+    {
+        return $this->state(fn () => ['status' => PropertyStatus::Active->value]);
+    }
+
+    public function inactive(): static
+    {
+        return $this->state(fn () => ['status' => PropertyStatus::Inactive->value]);
+    }
+
+    public function forLandlord(User $landlord): static
+    {
+        return $this->state(fn () => [
+            'landlord_id' => $landlord->id,
+        ]);
+    }
+
+    public function ofType(PropertyType $type): static
+    {
+        return $this->state(fn () => [
+            'property_type' => $type->value,
+        ]);
     }
 }
