@@ -12,14 +12,16 @@ return new class extends Migration
             $table->id();
             $table->foreignId('property_id')->constrained()->cascadeOnDelete();
             $table->string('unit_number');
-            $table->unsignedInteger('floor_no')->nullable();
-            $table->enum('unit_type', ['ROOM', 'FLAT', 'SHOP', 'OFFICE'])->comment('Unit category');
+            $table->integer('floor_number')->nullable();
+            $table->enum('unit_type', ['ROOM', 'FLAT', 'APARTMENT', 'OFFICE', 'SHOP', 'WAREHOUSE', 'OTHER'])
+                ->comment('Unit category');
             $table->unsignedInteger('bedrooms')->nullable();
             $table->unsignedInteger('bathrooms')->nullable();
             $table->decimal('area_sqft', 10, 2)->nullable();
-            $table->decimal('monthly_rent', 12, 2)->nullable();
+            $table->decimal('monthly_rent', 12, 2);
             $table->decimal('security_deposit', 12, 2)->nullable();
-            $table->enum('status', ['VACANT', 'OCCUPIED', 'MAINTENANCE'])->default('VACANT');
+            $table->enum('status', ['VACANT', 'OCCUPIED', 'MAINTENANCE', 'RESERVED'])->default('VACANT');
+            $table->text('description')->nullable();
             $table->timestamps();
             $table->softDeletes();
 

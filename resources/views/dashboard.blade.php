@@ -32,7 +32,7 @@
 
                 <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                     @can('viewAny', App\Models\Property::class)
-                        <a href="{{ route('properties.index') }}"
+                        <a href="{{ App\Filament\Resources\Properties\PropertyResource::getUrl() }}"
                             class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-700 hover:shadow-lift">
                             <x-icon name="building-2" class="h-4 w-4" />
                             Manage Properties

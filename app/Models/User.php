@@ -4,17 +4,21 @@ namespace App\Models;
 
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Schema;
+use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, SoftDeletes;
+    use HasFactory, HasRoles, Notifiable, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -46,22 +50,32 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->role === UserRole::Admin;
+        return $this->hasRole(UserRole::Admin->permissionName());
     }
 
     public function isLandlord(): bool
     {
-        return $this->role === UserRole::Landlord;
+        return $this->hasRole(UserRole::Landlord->permissionName());
     }
 
     public function isTenant(): bool
     {
-        return $this->role === UserRole::Tenant;
+        return $this->hasRole(UserRole::Tenant->permissionName());
     }
 
     public function canManageProperties(): bool
     {
         return $this->isLandlord() || $this->isAdmin();
+    }
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->is_active
+            && $panel->getId() === 'admin'
+            && $this->hasAnyRole([
+                UserRole::Admin->permissionName(),
+                UserRole::Landlord->permissionName(),
+            ]);
     }
 
     /**
@@ -90,6 +104,18 @@ class User extends Authenticatable
                 $user->last_name = '';
             }
         });
+
+        static::saved(function (User $user): void {
+            if (
+                ! ($user->wasRecentlyCreated || $user->wasChanged('role'))
+                || ! $user->role instanceof UserRole
+                || ! Schema::hasTable(config('permission.table_names.roles', 'roles'))
+            ) {
+                return;
+            }
+
+            $user->syncRoles([$user->role->permissionName()]);
+        });
     }
 
     public function properties(): HasMany
@@ -100,6 +126,11 @@ class User extends Authenticatable
     public function tenant(): HasOne
     {
         return $this->hasOne(Tenant::class);
+    }
+
+    public function tenants(): HasMany
+    {
+        return $this->hasMany(Tenant::class, 'landlord_id');
     }
 
     public function notifications(): HasMany
