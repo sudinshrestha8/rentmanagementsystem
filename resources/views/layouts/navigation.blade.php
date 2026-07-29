@@ -13,8 +13,8 @@
                         {{ __('Dashboard') }}
                     </a>
                     @can('viewAny', App\Models\Property::class)
-                        <a href="{{ route('properties.index') }}"
-                            class="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors {{ request()->routeIs('properties.*') ? 'bg-primary-50 text-primary-700' : 'text-slate-600 hover:text-ink' }}">
+                        <a href="{{ App\Filament\Resources\Properties\PropertyResource::getUrl() }}"
+                            class="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:text-ink">
                             <x-icon name="building-2" class="h-4 w-4" />
                             {{ __('Properties') }}
                         </a>
@@ -69,8 +69,8 @@
                 {{ __('Dashboard') }}
             </a>
             @can('viewAny', App\Models\Property::class)
-                <a href="{{ route('properties.index') }}"
-                    class="block rounded-lg px-3 py-2 text-base font-medium transition-colors {{ request()->routeIs('properties.*') ? 'bg-primary-50 text-primary-700' : 'text-slate-600 hover:bg-slate-50' }}">
+                <a href="{{ App\Filament\Resources\Properties\PropertyResource::getUrl() }}"
+                    class="block rounded-lg px-3 py-2 text-base font-medium text-slate-600 transition-colors hover:bg-slate-50">
                     {{ __('Properties') }}
                 </a>
             @endcan

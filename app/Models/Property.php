@@ -11,11 +11,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
 
 class Property extends Model
 {
     /** @use HasFactory<PropertyFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, LogsActivity, SoftDeletes;
 
     protected $fillable = [
         'landlord_id',
@@ -47,6 +49,36 @@ class Property extends Model
         ];
     }
 
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->useLogName('properties')
+            ->logOnly([
+                'landlord_id',
+                'property_name',
+                'property_type',
+                'description',
+                'address',
+                'city',
+                'state',
+                'country',
+                'postal_code',
+                'latitude',
+                'longitude',
+                'total_units',
+                'status',
+            ])
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges()
+            ->setDescriptionForEvent(fn (string $event): string => match ($event) {
+                'created' => 'Created Property',
+                'updated' => 'Updated Property',
+                'deleted' => 'Deleted Property',
+                'restored' => 'Restored Property',
+                default => ucfirst($event).' Property',
+            });
+    }
+
     protected static function booted(): void
     {
         static::creating(function (Property $property): void {
@@ -60,6 +92,14 @@ class Property extends Model
 
             if ($property->status === null) {
                 $property->status = PropertyStatus::Active;
+            }
+        });
+
+        static::deleting(function (Property $property): void {
+            if ($property->isForceDeleting() && $property->units()->exists()) {
+                throw new \LogicException(
+                    'Soft delete all units before permanently deleting this property.'
+                );
             }
         });
     }

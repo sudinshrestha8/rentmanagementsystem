@@ -2,7 +2,9 @@
 
 namespace App\Enums;
 
-enum PropertyType: string
+use Filament\Support\Contracts\HasLabel;
+
+enum PropertyType: string implements HasLabel
 {
     case House = 'HOUSE';
     case Apartment = 'APARTMENT';
@@ -21,6 +23,11 @@ enum PropertyType: string
             self::Office => 'Office',
             self::Shop => 'Shop',
         };
+    }
+
+    public function getLabel(): string
+    {
+        return $this->label();
     }
 
     /**

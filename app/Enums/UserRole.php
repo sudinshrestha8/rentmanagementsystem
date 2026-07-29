@@ -17,6 +17,11 @@ enum UserRole: string
         };
     }
 
+    public function permissionName(): string
+    {
+        return strtolower($this->value);
+    }
+
     /**
      * @return array<int, string>
      */
