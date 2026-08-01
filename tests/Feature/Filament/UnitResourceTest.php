@@ -196,6 +196,39 @@ class UnitResourceTest extends TestCase
         $this->assertTrue($events->contains('restored'));
     }
 
+    public function test_property_total_units_auto_syncs_with_unit_records(): void
+    {
+        $landlord = User::factory()->landlord()->create();
+        $property = Property::factory()->forLandlord($landlord)->create();
+
+        $this->assertSame(0, $property->fresh()->total_units);
+
+        $units = Unit::factory()->count(3)->forProperty($property)->create();
+        $this->assertSame(3, $property->fresh()->total_units);
+
+        $units->first()->delete();
+        $this->assertSame(2, $property->fresh()->total_units);
+
+        $units->first()->restore();
+        $this->assertSame(3, $property->fresh()->total_units);
+    }
+
+    public function test_moving_a_unit_updates_both_properties_totals(): void
+    {
+        $landlord = User::factory()->landlord()->create();
+        $source = Property::factory()->forLandlord($landlord)->create();
+        $destination = Property::factory()->forLandlord($landlord)->create();
+        $unit = Unit::factory()->forProperty($source)->create();
+
+        $this->assertSame(1, $source->fresh()->total_units);
+        $this->assertSame(0, $destination->fresh()->total_units);
+
+        $unit->update(['property_id' => $destination->getKey()]);
+
+        $this->assertSame(0, $source->fresh()->total_units);
+        $this->assertSame(1, $destination->fresh()->total_units);
+    }
+
     public function test_property_cannot_be_force_deleted_while_active_units_exist(): void
     {
         $admin = User::factory()->admin()->create();

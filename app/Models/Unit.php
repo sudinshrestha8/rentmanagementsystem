@@ -68,6 +68,34 @@ class Unit extends Model
         static::creating(function (Unit $unit): void {
             $unit->status ??= UnitStatus::Vacant;
         });
+
+        static::saved(fn (Unit $unit) => $unit->syncPropertyTotals());
+        static::deleted(fn (Unit $unit) => $unit->syncPropertyTotals());
+        static::restored(fn (Unit $unit) => $unit->syncPropertyTotals());
+        static::forceDeleted(fn (Unit $unit) => $unit->syncPropertyTotals());
+    }
+
+    /**
+     * Recalculate the total_units count on every property affected by this
+     * unit. Includes the previous property when a unit is moved between
+     * properties so both stay accurate.
+     */
+    protected function syncPropertyTotals(): void
+    {
+        $propertyIds = array_unique(array_filter([
+            $this->property_id,
+            $this->getOriginal('property_id'),
+        ]));
+
+        if ($propertyIds === []) {
+            return;
+        }
+
+        Property::withTrashed()
+            ->whereIn('id', $propertyIds)
+            ->get()
+            ->each
+            ->syncTotalUnits();
     }
 
     public function property(): BelongsTo

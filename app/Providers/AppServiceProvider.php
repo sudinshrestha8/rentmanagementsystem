@@ -3,10 +3,12 @@
 namespace App\Providers;
 
 use App\Models\Expense;
+use App\Models\Lease;
 use App\Models\Property;
 use App\Models\Tenant;
 use App\Models\Unit;
 use App\Policies\ExpensePolicy;
+use App\Policies\LeasePolicy;
 use App\Policies\PropertyPolicy;
 use App\Policies\TenantPolicy;
 use App\Policies\UnitPolicy;
@@ -35,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Property::class, PropertyPolicy::class);
         Gate::policy(Unit::class, UnitPolicy::class);
         Gate::policy(Tenant::class, TenantPolicy::class);
+        Gate::policy(Lease::class, LeasePolicy::class);
         Gate::policy(Expense::class, ExpensePolicy::class);
 
         Activity::creating(function (Activity $activity): void {

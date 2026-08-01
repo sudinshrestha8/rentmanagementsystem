@@ -54,7 +54,7 @@ class PropertyFactory extends Factory
             'postal_code' => $this->faker->optional()->numerify('#####'),
             'latitude' => $this->faker->optional(0.7)->latitude(26.3, 30.4),
             'longitude' => $this->faker->optional(0.7)->longitude(80.0, 88.2),
-            'total_units' => $this->faker->numberBetween(1, 20),
+            'total_units' => 0,
             'status' => PropertyStatus::Active->value,
         ];
     }

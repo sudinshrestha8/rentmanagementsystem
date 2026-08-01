@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Widgets\LeaseStats;
 use App\Filament\Widgets\PropertyStats;
 use App\Filament\Widgets\TenantStats;
 use App\Filament\Widgets\UnitStats;
@@ -49,6 +50,7 @@ class AdminPanelProvider extends PanelProvider
                 PropertyStats::class,
                 UnitStats::class,
                 TenantStats::class,
+                LeaseStats::class,
             ])
             ->middleware([
                 EncryptCookies::class,

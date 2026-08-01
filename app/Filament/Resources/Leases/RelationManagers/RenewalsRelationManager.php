@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Filament\Resources\Leases\RelationManagers;
+
+use App\Filament\Resources\Leases\LeaseResource;
+use App\Filament\Resources\Leases\Tables\LeasesTable;
+use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
+
+class RenewalsRelationManager extends RelationManager
+{
+    protected static string $relationship = 'renewals';
+
+    protected static ?string $title = 'Renewal History';
+
+    public function table(Table $table): Table
+    {
+        return LeasesTable::configure($table, includeProperty: false, includeTenant: false)
+            ->headerActions([])
+            ->recordUrl(fn (Model $record): string => LeaseResource::getUrl('view', ['record' => $record]))
+            ->modifyQueryUsing(fn (Builder $query) => $query
+                ->withoutGlobalScopes([
+                    SoftDeletingScope::class,
+                ]));
+    }
+}
