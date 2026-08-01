@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\LeasePermission;
 use App\Enums\PropertyPermission;
 use App\Enums\TenantPermission;
 use App\Enums\UnitPermission;
@@ -22,7 +23,8 @@ class RolePermissionSeeder extends Seeder
             ...PropertyPermission::cases(),
             ...UnitPermission::cases(),
             ...TenantPermission::cases(),
-        ])->mapWithKeys(fn (PropertyPermission|UnitPermission|TenantPermission $permission): array => [
+            ...LeasePermission::cases(),
+        ])->mapWithKeys(fn (PropertyPermission|UnitPermission|TenantPermission|LeasePermission $permission): array => [
             $permission->value => Permission::findOrCreate($permission->value, 'web'),
         ]);
 
@@ -36,6 +38,7 @@ class RolePermissionSeeder extends Seeder
                 PropertyPermission::ForceDelete->value,
                 UnitPermission::ForceDelete->value,
                 TenantPermission::ForceDelete->value,
+                LeasePermission::ForceDelete->value,
             ])->values()
         );
 

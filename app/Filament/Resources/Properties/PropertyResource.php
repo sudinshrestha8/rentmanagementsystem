@@ -6,6 +6,7 @@ use App\Filament\Resources\Properties\Pages\CreateProperty;
 use App\Filament\Resources\Properties\Pages\EditProperty;
 use App\Filament\Resources\Properties\Pages\ListProperties;
 use App\Filament\Resources\Properties\Pages\ViewProperty;
+use App\Filament\Resources\Properties\RelationManagers\ActiveLeasesRelationManager;
 use App\Filament\Resources\Properties\RelationManagers\ExpensesRelationManager;
 use App\Filament\Resources\Properties\RelationManagers\UnitsRelationManager;
 use App\Filament\Resources\Properties\Schemas\PropertyForm;
@@ -50,6 +51,7 @@ class PropertyResource extends Resource
     {
         return [
             UnitsRelationManager::class,
+            ActiveLeasesRelationManager::class,
             ExpensesRelationManager::class,
         ];
     }

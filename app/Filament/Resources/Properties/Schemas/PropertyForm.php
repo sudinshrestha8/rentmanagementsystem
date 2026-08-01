@@ -63,13 +63,11 @@ class PropertyForm
                         TextInput::make('total_units')
                             ->label('Total units')
                             ->numeric()
-                            ->integer()
-                            ->minValue(0)
-                            ->maxValue(10000)
                             ->default(0)
-                            ->required()
+                            ->disabled()
+                            ->dehydrated(false)
                             ->prefixIcon(Heroicon::OutlinedSquares2x2)
-                            ->helperText('Enter 0 if units have not been configured yet.'),
+                            ->helperText('Calculated automatically from the units you add under this property.'),
                     ])
                     ->columns([
                         'default' => 1,

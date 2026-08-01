@@ -114,6 +114,27 @@ class Property extends Model
         return $this->hasMany(Unit::class);
     }
 
+    /**
+     * Keep total_units in sync with the real number of active (non-trashed)
+     * units. Saved quietly so this derived update does not create activity-log
+     * noise or fire additional model events.
+     */
+    public function syncTotalUnits(): void
+    {
+        $count = $this->units()->count();
+
+        if ((int) $this->getAttribute('total_units') === $count) {
+            return;
+        }
+
+        $this->forceFill(['total_units' => $count])->saveQuietly();
+    }
+
+    public function leases(): HasMany
+    {
+        return $this->hasMany(Lease::class);
+    }
+
     public function expenses(): HasMany
     {
         return $this->hasMany(Expense::class);
